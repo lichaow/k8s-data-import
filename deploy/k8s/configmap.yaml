@@ -12,4 +12,3 @@ data:
     kubernetes:
       inCluster: true
       kubeConfig: ""
-

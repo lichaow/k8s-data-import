@@ -28,7 +28,11 @@ func main() {
 	logger.Info("K8s客户端初始化成功")
 
 	// 初始化仓库
-	k8sRepo := k8s.NewK8sRepository(k8sClient)
+	//k8sRepo := k8s.NewK8sRepository(k8sClient)
+	k8sRepo := k8s.NewK8sRepository(k8sClient, cfg.Kubernetes.AllowedNamespaces)
+	if len(cfg.Kubernetes.AllowedNamespaces) > 0 {
+		logger.Infof("限制访问的命名空间: %v", cfg.Kubernetes.AllowedNamespaces)
+	}
 
 	// 初始化应用服务
 	k8sAppService := application.NewK8sAppService(k8sRepo)

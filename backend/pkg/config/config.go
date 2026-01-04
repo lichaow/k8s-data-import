@@ -17,6 +17,8 @@ type ServerConfig struct {
 type KubernetesConfig struct {
 	InCluster  bool   `mapstructure:"inCluster"`
 	KubeConfig string `mapstructure:"kubeConfig"`
+	// 限制可访问的命名空间，空列表表示全部
+	AllowedNamespaces []string `mapstructure:"allowedNamespaces"`
 }
 
 var cfg *Config
@@ -32,6 +34,8 @@ func Load() (*Config, error) {
 	viper.SetDefault("server.mode", "debug")
 	viper.SetDefault("kubernetes.inCluster", false)
 	viper.SetDefault("kubernetes.kubeConfig", "")
+	// 设置默认值为空列表
+	viper.SetDefault("kubernetes.allowedNamespaces", []string{})
 
 	if err := viper.ReadInConfig(); err != nil {
 		if _, ok := err.(viper.ConfigFileNotFoundError); !ok {
@@ -50,4 +54,3 @@ func Load() (*Config, error) {
 func Get() *Config {
 	return cfg
 }
-

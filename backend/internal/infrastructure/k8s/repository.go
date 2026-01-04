@@ -20,25 +20,55 @@ import (
 // K8sRepositoryImpl K8s仓库实现
 type K8sRepositoryImpl struct {
 	client *Client
+	// 限制可访问的命名空间，空列表表示全部
+	allowedNamespaces []string
 }
 
 // NewK8sRepository 创建K8s仓库
-func NewK8sRepository(client *Client) repository.K8sRepository {
-	return &K8sRepositoryImpl{client: client}
+// func NewK8sRepository(client *Client) repository.K8sRepository {
+// 	return &K8sRepositoryImpl{client: client}
+// }
+
+// NewK8sRepository 创建K8s仓库
+func NewK8sRepository(client *Client, allowedNamespaces []string) repository.K8sRepository {
+	return &K8sRepositoryImpl{client: client, allowedNamespaces: allowedNamespaces}
 }
 
-// ListNamespaces 获取所有命名空间
+// isNamespaceAllowed 检查命名空间是否在允许列表中
+func (r *K8sRepositoryImpl) isNamespaceAllowed(namespace string) bool {
+	if len(r.allowedNamespaces) == 0 {
+		return true // 空列表表示允许全部
+	}
+	for _, ns := range r.allowedNamespaces {
+		if ns == namespace {
+			return true
+		}
+	}
+	return false
+}
+
+// ListNamespaces 获取所有命名空间（根据配置过滤）
 func (r *K8sRepositoryImpl) ListNamespaces(ctx context.Context) ([]entity.Namespace, error) {
 	nsList, err := r.client.Clientset.CoreV1().Namespaces().List(ctx, metav1.ListOptions{})
 	if err != nil {
 		return nil, err
 	}
 
-	namespaces := make([]entity.Namespace, len(nsList.Items))
-	for i, ns := range nsList.Items {
-		namespaces[i] = entity.Namespace{
-			Name:   ns.Name,
-			Status: string(ns.Status.Phase),
+	// namespaces := make([]entity.Namespace, len(nsList.Items))
+	// for i, ns := range nsList.Items {
+	// 	namespaces[i] = entity.Namespace{
+	// 		Name:   ns.Name,
+	// 		Status: string(ns.Status.Phase),
+	// 	}
+	// }
+	// 只返回允许的命名空间
+	namespaces := []entity.Namespace{}
+	for _, ns := range nsList.Items {
+		if r.isNamespaceAllowed(ns.Name) {
+			namespaces = append(namespaces, entity.Namespace{
+				Name:   ns.Name,
+				Status: string(ns.Status.Phase),
+			})
 		}
 	}
 
@@ -211,4 +241,3 @@ func (r *K8sRepositoryImpl) ExecInPod(ctx context.Context, namespace, podName, c
 
 	return stdout.String(), stderr.String(), nil
 }
-
