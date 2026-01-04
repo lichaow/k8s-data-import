@@ -3,7 +3,7 @@ server:
   mode: "debug"  # debug or release
 
 kubernetes:
-  inCluster: false  # 本地开发设为false，K8s集群内设为true
+  inCluster: true  # 本地开发设为false，K8s集群内设为true
   kubeConfig: ""    # 留空使用默认~/.kube/config
   allowedNamespaces:  # 限制可访问的命名空间，空列表表示全部
     - seame-master
