@@ -1,0 +1,197 @@
+:root {
+  --primary-color: #0ea5e9;
+  --primary-dark: #0284c7;
+  --primary-light: #38bdf8;
+  --accent-color: #f59e0b;
+  --accent-dark: #d97706;
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-tertiary: #334155;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border-color: #475569;
+  --success-color: #22c55e;
+  --warning-color: #f59e0b;
+  --error-color: #ef4444;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-sans: 'Noto Sans SC', system-ui, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+body {
+  background: 
+    radial-gradient(ellipse at 20% 20%, rgba(14, 165, 233, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(245, 158, 11, 0.1) 0%, transparent 50%),
+    linear-gradient(180deg, var(--bg-primary) 0%, #0c1322 100%);
+  background-attachment: fixed;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+// Element Plus 主题覆盖
+.el-card {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 12px !important;
+  
+  .el-card__header {
+    border-bottom: 1px solid var(--border-color) !important;
+    color: var(--text-primary) !important;
+  }
+  
+  .el-card__body {
+    color: var(--text-primary) !important;
+  }
+}
+
+.el-select {
+  .el-input__wrapper {
+    background: var(--bg-tertiary) !important;
+    border: 1px solid var(--border-color) !important;
+    box-shadow: none !important;
+  }
+  
+  .el-input__inner {
+    color: var(--text-primary) !important;
+  }
+}
+
+.el-select-dropdown {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border-color) !important;
+  
+  .el-select-dropdown__item {
+    color: var(--text-primary) !important;
+    
+    &:hover, &.hover {
+      background: var(--bg-tertiary) !important;
+    }
+    
+    &.selected {
+      color: var(--primary-color) !important;
+    }
+  }
+}
+
+.el-button--primary {
+  background: linear-gradient(135deg, var(--primary-color), var(--primary-dark)) !important;
+  border: none !important;
+  
+  &:hover {
+    background: linear-gradient(135deg, var(--primary-light), var(--primary-color)) !important;
+  }
+}
+
+.el-table {
+  background: transparent !important;
+  
+  &::before {
+    display: none;
+  }
+  
+  th.el-table__cell {
+    background: var(--bg-tertiary) !important;
+    color: var(--text-primary) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+  }
+  
+  td.el-table__cell {
+    background: var(--bg-secondary) !important;
+    color: var(--text-primary) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+  }
+  
+  tr:hover > td.el-table__cell {
+    background: var(--bg-tertiary) !important;
+  }
+}
+
+.el-tag {
+  border-radius: 6px !important;
+}
+
+.el-upload-dragger {
+  background: var(--bg-tertiary) !important;
+  border: 2px dashed var(--border-color) !important;
+  border-radius: 12px !important;
+  
+  &:hover {
+    border-color: var(--primary-color) !important;
+  }
+  
+  .el-upload__text {
+    color: var(--text-secondary) !important;
+    
+    em {
+      color: var(--primary-color) !important;
+    }
+  }
+}
+
+.el-input__wrapper {
+  background: var(--bg-tertiary) !important;
+  box-shadow: none !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.el-input__inner {
+  color: var(--text-primary) !important;
+}
+
+.el-dialog {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 16px !important;
+  
+  .el-dialog__header {
+    border-bottom: 1px solid var(--border-color) !important;
+  }
+  
+  .el-dialog__title {
+    color: var(--text-primary) !important;
+  }
+  
+  .el-dialog__body {
+    color: var(--text-primary) !important;
+  }
+}
+
+.el-form-item__label {
+  color: var(--text-secondary) !important;
+}
+
+// 滚动条样式
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-tertiary);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+  
+  &:hover {
+    background: var(--text-muted);
+  }
+}
+

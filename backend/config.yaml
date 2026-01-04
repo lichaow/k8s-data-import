@@ -1,0 +1,8 @@
+server:
+  port: "8080"
+  mode: "debug"  # debug or release
+
+kubernetes:
+  inCluster: false  # 设置为true在集群内运行
+  kubeConfig: ""    # 留空使用默认~/.kube/config
+

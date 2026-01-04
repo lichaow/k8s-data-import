@@ -1,93 +1,172 @@
-# DataImport
+# K8s 文件同步管理系统
 
+一个基于 Go (DDD架构) + Vue 3 的 Kubernetes 文件同步管理工具，支持浏览 K8s 资源、上传文件到 Pod 并调用内部 API。
 
+## 功能特性
 
-## Getting started
+- 🔍 浏览 K8s 集群中的 Namespace、Deployment、Pod 资源
+- 📤 上传文件到指定 Pod 容器
+- 🚀 在 Pod 内执行 curl 命令调用 API
+- 📊 同步历史记录查看
+- 🎨 现代化暗色主题 UI
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## 项目结构
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.internal.ops.haiyiai.tech/xiaoliDevops/dataimport.git
-git branch -M main
-git push -uf origin main
+dataUpdate/
+├── backend/                    # Go 后端 (DDD架构)
+│   ├── cmd/
+│   │   └── server/            # 程序入口
+│   ├── internal/
+│   │   ├── domain/            # 领域层
+│   │   │   ├── entity/        # 实体
+│   │   │   ├── repository/    # 仓库接口
+│   │   │   └── service/       # 领域服务
+│   │   ├── application/       # 应用层
+│   │   ├── infrastructure/    # 基础设施层
+│   │   │   └── k8s/          # K8s客户端实现
+│   │   └── interfaces/        # 接口层
+│   │       ├── api/          # HTTP处理器
+│   │       └── dto/          # 数据传输对象
+│   ├── pkg/                   # 公共包
+│   │   ├── config/           # 配置
+│   │   └── logger/           # 日志
+│   ├── config.yaml           # 配置文件
+│   └── go.mod
+│
+└── frontend/                  # Vue 3 前端
+    ├── src/
+    │   ├── api/              # API 接口
+    │   ├── assets/           # 样式资源
+    │   ├── components/       # 组件
+    │   ├── router/           # 路由
+    │   ├── store/            # Pinia 状态管理
+    │   └── views/            # 页面视图
+    ├── package.json
+    └── vite.config.js
 ```
 
-## Integrate with your tools
+## 快速开始
 
-- [ ] [Set up project integrations](https://gitlab.internal.ops.haiyiai.tech/xiaoliDevops/dataimport/-/settings/integrations)
+### 后端
 
-## Collaborate with your team
+```bash
+cd backend
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+# 下载依赖
+go mod tidy
 
-## Test and Deploy
+# 运行服务 (确保 ~/.kube/config 存在)
+go run cmd/server/main.go
+```
 
-Use the built-in continuous integration in GitLab.
+后端服务将在 `http://localhost:8080` 启动。
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### 前端
 
-***
+```bash
+cd frontend
 
-# Editing this README
+# 安装依赖
+npm install
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+# 开发模式运行
+npm run dev
+```
 
-## Suggestions for a good README
+前端将在 `http://localhost:3000` 启动。
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+## API 接口
 
-## Name
-Choose a self-explaining name for your project.
+### K8s 资源
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| GET | `/api/v1/namespaces` | 获取命名空间列表 |
+| GET | `/api/v1/namespaces/:namespace/deployments` | 获取 Deployment 列表 |
+| GET | `/api/v1/namespaces/:namespace/deployments/:deployment/pods` | 获取 Pod 列表 |
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+### 文件同步
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| POST | `/api/v1/sync` | 同步文件到 Pod 并调用 API |
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+**请求参数 (multipart/form-data):**
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+| 参数 | 类型 | 必填 | 描述 |
+|------|------|------|------|
+| namespace | string | 是 | 命名空间 |
+| podName | string | 是 | Pod 名称 |
+| containerName | string | 否 | 容器名称 |
+| destPath | string | 是 | 目标路径 (如 /app) |
+| apiEndpoint | string | 是 | 要调用的 API 端点 |
+| file | file | 是 | 要上传的文件 |
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### 命令执行
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+| 方法 | 路径 | 描述 |
+|------|------|------|
+| POST | `/api/v1/exec` | 在 Pod 中执行命令 |
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+## 配置
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### 后端配置 (config.yaml)
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+```yaml
+server:
+  port: "8080"
+  mode: "debug"  # debug 或 release
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+kubernetes:
+  inCluster: false  # 集群内运行设为 true
+  kubeConfig: ""    # 留空使用默认 ~/.kube/config
+```
 
-## License
-For open source projects, say how it is licensed.
+## 使用示例
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### 通过 curl 调用 API
+
+```bash
+# 同步文件到 Pod
+curl -X POST http://localhost:8080/api/v1/sync \
+  -F "namespace=seame-master" \
+  -F "podName=seame-admin-569fc4dd96-4l4mx" \
+  -F "containerName=seame-admin" \
+  -F "destPath=/app" \
+  -F "apiEndpoint=http://localhost:20255/inApi/v1/class-tag/upload" \
+  -F "file=@/path/to/your/file.xlsx"
+```
+
+这相当于执行:
+```bash
+# 1. 复制文件到 Pod
+kubectl -n seame-master cp ~/Desktop/file.xlsx seame-admin-569fc4dd96-4l4mx:/app/file.xlsx
+
+# 2. 在 Pod 中执行 curl
+kubectl -n seame-master exec seame-admin-569fc4dd96-4l4mx -- \
+  curl -X POST "http://localhost:20255/inApi/v1/class-tag/upload" \
+  -F "file=@/app/file.xlsx"
+```
+
+## 技术栈
+
+### 后端
+- Go 1.21+
+- Gin (Web框架)
+- client-go (K8s客户端)
+- Viper (配置管理)
+- Zap (日志)
+
+### 前端
+- Vue 3 + Composition API
+- Vite (构建工具)
+- Pinia (状态管理)
+- Element Plus (UI组件库)
+- Axios (HTTP客户端)
+- SCSS (样式)
+
+## 许可证
+
+MIT License
+
