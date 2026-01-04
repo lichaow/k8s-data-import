@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k8s-file-sync
+  namespace: k8s-file-sync
+  labels:
+    app: k8s-file-sync
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: k8s-file-sync
+  template:
+    metadata:
+      labels:
+        app: k8s-file-sync
+    spec:
+      serviceAccountName: k8s-file-sync-sa
+      containers:
+        - name: app
+          image: your-registry/k8s-file-sync:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          volumeMounts:
+            - name: config
+              mountPath: /app/config.yaml
+              subPath: config.yaml
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: config
+          configMap:
+            name: k8s-file-sync-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: k8s-file-sync
+  namespace: k8s-file-sync
+  labels:
+    app: k8s-file-sync
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: 8080
+      protocol: TCP
+      name: http
+  selector:
+    app: k8s-file-sync
+

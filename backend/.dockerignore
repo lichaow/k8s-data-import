@@ -1,0 +1,29 @@
+# 依赖
+vendor/
+
+# 二进制
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+server
+
+# 测试
+*.test
+coverage.out
+coverage.html
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 其他
+.git/
+.gitignore
+README.md
+Dockerfile
+.dockerignore
+

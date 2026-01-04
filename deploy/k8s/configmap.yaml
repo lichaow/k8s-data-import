@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: k8s-file-sync-config
+  namespace: k8s-file-sync
+data:
+  config.yaml: |
+    server:
+      port: "8080"
+      mode: "release"
+    
+    kubernetes:
+      inCluster: true
+      kubeConfig: ""
+

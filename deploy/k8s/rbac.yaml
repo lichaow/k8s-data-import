@@ -1,0 +1,44 @@
+# ServiceAccount
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: k8s-file-sync-sa
+  namespace: k8s-file-sync
+---
+# ClusterRole - 允许访问集群资源
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: k8s-file-sync-role
+rules:
+  # 读取命名空间
+  - apiGroups: [""]
+    resources: ["namespaces"]
+    verbs: ["get", "list"]
+  # 读取 Pod
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  # Pod exec 权限 (用于 cp 和 exec)
+  - apiGroups: [""]
+    resources: ["pods/exec"]
+    verbs: ["create"]
+  # 读取 Deployment
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list"]
+---
+# ClusterRoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: k8s-file-sync-rolebinding
+subjects:
+  - kind: ServiceAccount
+    name: k8s-file-sync-sa
+    namespace: k8s-file-sync
+roleRef:
+  kind: ClusterRole
+  name: k8s-file-sync-role
+  apiGroup: rbac.authorization.k8s.io
+

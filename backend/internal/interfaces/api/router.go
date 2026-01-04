@@ -1,6 +1,10 @@
 package api
 
 import (
+	"net/http"
+	"os"
+	"path/filepath"
+
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
@@ -43,6 +47,23 @@ func SetupRouter(handler *Handler, mode string) *gin.Engine {
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
+
+	// 静态文件服务 (前端)
+	staticPath := "./static"
+	if _, err := os.Stat(staticPath); err == nil {
+		r.Static("/assets", filepath.Join(staticPath, "assets"))
+		r.StaticFile("/vite.svg", filepath.Join(staticPath, "vite.svg"))
+
+		// 所有其他路由返回 index.html (SPA支持)
+		r.NoRoute(func(c *gin.Context) {
+			c.File(filepath.Join(staticPath, "index.html"))
+		})
+	} else {
+		// 开发模式下没有静态文件
+		r.NoRoute(func(c *gin.Context) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "not found"})
+		})
+	}
 
 	return r
 }

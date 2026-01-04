@@ -1,0 +1,29 @@
+# Git
+.git/
+.gitignore
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 文档
+*.md
+!README.md
+
+# 部署相关
+deploy/
+
+# 前端 node_modules
+frontend/node_modules/
+frontend/dist/
+
+# 后端编译产物
+backend/server
+backend/vendor/
+
+# 其他
+.DS_Store
+*.log
+
